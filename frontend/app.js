@@ -21,24 +21,11 @@ function render(todos) {
   list.innerHTML = "";
   for (const todo of todos) {
     const li = document.createElement("li");
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.className = "toggle";
-    checkbox.dataset.id = String(todo.id);
-    checkbox.checked = Boolean(todo.completed);
-
-    const title = document.createElement("span");
-    title.className = "title";
-    title.textContent = todo.title;
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.className = "delete";
-    deleteBtn.dataset.id = String(todo.id);
-    deleteBtn.textContent = "delete";
-
-    li.appendChild(checkbox);
-    li.appendChild(title);
-    li.appendChild(deleteBtn);
+    li.innerHTML = `
+      <input type="checkbox" class="toggle" data-id="${todo.id}" ${todo.completed ? "checked" : ""} />
+      <span class="title">${todo.title}</span>
+      <button class="delete" data-id="${todo.id}">delete</button>
+    `;
     list.appendChild(li);
   }
 }

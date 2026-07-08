@@ -1,21 +1,18 @@
-from django.db import migrations, models, transaction
+from django.db import migrations, models
+from django.db.models import Max
 
 
 def set_initial_positions(apps, schema_editor):
     Todo = apps.get_model("todos", "Todo")
-    with transaction.atomic():
-        todos = list(Todo.objects.order_by("owner_id", "created_at", "id"))
-        current_owner = None
-        position = 0
-        for todo in todos:
-            if todo.owner_id != current_owner:
-                current_owner = todo.owner_id
-                position = 1
-            else:
-                position += 1
-            todo.position = position
-        if todos:
-            Todo.objects.bulk_update(todos, ["position"])
+    # Give existing todos an initial order based on creation time,
+    # placing each one after the current highest position for its owner.
+    for todo in Todo.objects.order_by("owner_id", "created_at"):
+        highest = (
+            Todo.objects.filter(owner_id=todo.owner_id).aggregate(m=Max("position"))["m"]
+            or 0
+        )
+        todo.position = highest + 1
+        todo.save(update_fields=["position"])
 
 
 class Migration(migrations.Migration):

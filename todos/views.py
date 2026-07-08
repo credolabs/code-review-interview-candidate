@@ -8,8 +8,9 @@ from .auth import require_token
 from .models import Todo
 
 
-def _get_todo(pk, user):
-    return Todo.objects.get(pk=pk, owner=user)
+def _get_todo(pk):
+    # Fetch a single todo by primary key.
+    return Todo.objects.get(pk=pk)
 
 
 @csrf_exempt
@@ -37,7 +38,7 @@ def todos_collection(request):
 @require_token
 def todo_detail(request, pk):
     try:
-        todo = _get_todo(pk, request.user)
+        todo = _get_todo(pk)
     except Todo.DoesNotExist:
         return JsonResponse({"detail": "Not found."}, status=404)
 
@@ -62,7 +63,7 @@ def todos_reorder(request):
         return JsonResponse({"detail": "Method not allowed."}, status=405)
     data = json.loads(request.body or "{}")
     for index, todo_id in enumerate(data.get("order", [])):
-        todo = _get_todo(todo_id, request.user)
+        todo = _get_todo(todo_id)
         todo.position = index
         todo.save(update_fields=["position"])
     return JsonResponse({"detail": "ok"})
